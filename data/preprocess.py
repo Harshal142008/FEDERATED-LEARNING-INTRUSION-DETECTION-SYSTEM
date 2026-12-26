@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import LabelEncoder, OneHotEncoder, StandardScaler
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 import config
 
@@ -88,7 +88,11 @@ def clean(df):
 
 
 def make_labels(y_raw):
-    """Turn label text into integers. Returns (y, class_names)."""
+    """Turn label text into integers. Returns (y, class_names).
+
+    Class 0 is ALWAYS normal traffic ("BENIGN"). The evaluation and alert code
+    rely on this. In multiclass mode the attack types follow in alphabetical order.
+    """
     benign = {b.lower() for b in config.BENIGN_LABELS}
     is_benign = y_raw.str.lower().isin(benign)
     if not is_benign.any():
@@ -96,9 +100,11 @@ def make_labels(y_raw):
               f"Labels present: {sorted(y_raw.unique())[:15]}. Update BENIGN_LABELS in config.py.")
     if config.BINARY:
         return (~is_benign).astype(np.int64).to_numpy(), ["BENIGN", "ATTACK"]
-    enc = LabelEncoder()
-    y = enc.fit_transform(y_raw).astype(np.int64)
-    return y, [str(c) for c in enc.classes_]
+    y_norm = y_raw.where(~is_benign, "BENIGN")
+    others = sorted(v for v in y_norm.unique() if v != "BENIGN")
+    class_names = (["BENIGN"] if is_benign.any() else []) + others
+    mapping = {name: i for i, name in enumerate(class_names)}
+    return y_norm.map(mapping).astype(np.int64).to_numpy(), class_names
 
 
 def safe_split(X, y, test_size, seed):
