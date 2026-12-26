@@ -1,0 +1,1 @@
+# Purpose: aggregation strategy configuration
