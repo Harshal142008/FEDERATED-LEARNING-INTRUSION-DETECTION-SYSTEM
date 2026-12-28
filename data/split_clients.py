@@ -13,6 +13,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import json
+
 import numpy as np
 import pandas as pd
 
@@ -65,6 +67,9 @@ def main():
 
     summary = pd.DataFrame(rows)
     summary.to_csv(config.CLIENTS_DIR / "split_summary.csv", index=False)
+    with open(config.CLIENTS_DIR / "split_info.json", "w") as f:
+        json.dump({"mode": config.SPLIT_MODE, "alpha": config.NON_IID_ALPHA,
+                   "num_clients": len(parts)}, f, indent=2)
     print(f"Split mode: {config.SPLIT_MODE}, clients: {config.NUM_CLIENTS}")
     print(summary.to_string(index=False))
     print(f"Saved to {config.CLIENTS_DIR}")

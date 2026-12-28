@@ -50,3 +50,24 @@ PROCESSED_DIR = ROOT / "data" / "processed"
 CLIENTS_DIR = ROOT / "data" / "clients"
 SCALER_PATH = ROOT / "data" / "scaler.pkl"
 META_PATH = PROCESSED_DIR / "meta.json"
+
+# -------------------------------------------------------------- federated
+FL_ROUNDS = 10               # number of federated rounds
+FL_LOCAL_EPOCHS = 2          # epochs each client trains per round
+FL_BATCH_SIZE = 256
+FL_LEARNING_RATE = 1e-3
+
+# Aggregation method used by the server:
+#   fedavg        plain weighted average (the standard method)
+#   fedmedian     coordinate-wise median            (robust to bad clients)
+#   fedtrimmedavg trimmed mean                      (robust to bad clients)
+#   krum          keeps the single most "typical" update   (robust)
+#   multikrum     averages the most "typical" updates      (robust)
+#   bulyan        Krum selection + trimmed mean            (robust)
+FL_STRATEGY = "fedavg"
+FL_TRIM_FRACTION = 0.2       # fedtrimmedavg: share trimmed from each end
+FL_NUM_MALICIOUS = 0         # krum/multikrum/bulyan: how many bad clients to tolerate
+
+# Where the federated model and its alert threshold are saved
+FEDERATED_SAVED_DIR = ROOT / "federated" / "saved"
+RESULTS_DIR = ROOT / "results"

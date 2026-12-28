@@ -3,4 +3,4 @@ pandas
 scikit-learn
 joblib
 torch
-flwr
+flwr[simulation]==1.47.0
