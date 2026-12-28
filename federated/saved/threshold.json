@@ -1,6 +1,0 @@
-{
-  "threshold": 0.43776607513427734,
-  "max_fpr": 0.01,
-  "chosen_on": "validation set",
-  "run": "fedavg_iid"
-}

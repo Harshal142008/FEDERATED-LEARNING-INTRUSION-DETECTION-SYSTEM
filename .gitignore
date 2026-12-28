@@ -12,3 +12,5 @@ data/clients/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 !data/clients/.gitkeep
+federated/saved/threshold.json
+models/saved/threshold.json
