@@ -17,6 +17,7 @@ from flwr.serverapp import Grid, ServerApp
 
 import config
 from federated.strategy import make_strategy
+from security.attacks import AttackConfig
 from models.evaluate import attack_score, choose_threshold, evaluate_model, print_metrics
 from models.model import build_model, get_device, load_meta, load_split, predict_proba
 
@@ -36,7 +37,12 @@ def make_server_app(settings):
 
         model = build_model(meta).to(device)
         strategy = make_strategy(settings["strategy"], settings["num_clients"],
-                                 settings["trim_fraction"], settings["num_malicious"])
+                                 settings["trim_fraction"], settings["num_malicious"],
+                                 settings.get("clip_multiplier", 1.0))
+        attack = AttackConfig(kind=settings.get("attack", "none"),
+                              malicious=tuple(settings.get("malicious", [])),
+                              strength=settings.get("attack_strength", 0.0),
+                              flip_fraction=settings.get("flip_fraction", 1.0))
 
         def evaluate_fn(server_round: int, arrays: ArrayRecord) -> MetricRecord:
             """Check the current global model on the validation set."""
@@ -55,6 +61,7 @@ def make_server_app(settings):
             train_config=ConfigRecord({
                 "lr": settings["lr"], "local-epochs": settings["local_epochs"],
                 "batch-size": settings["batch_size"], "seed": settings["seed"],
+                **attack.to_record(),
             }),
             evaluate_fn=evaluate_fn,
         )

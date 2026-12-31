@@ -8,6 +8,10 @@ Usage (from the repo root), after data.preprocess and data.split_clients:
     python -m federated.run_simulation --tag my_experiment
     python -m federated.run_simulation --final        # use this run as the model for alerts
 
+Robustness experiments (simulated bad clients, see security/):
+    python -m federated.run_simulation --attack label_flip --malicious 1
+    python -m federated.run_simulation --attack scale --malicious 1 --strategy fedmedian
+
 Defaults come from config.py; command-line options override them for one run.
 """
 import argparse
@@ -24,6 +28,7 @@ import config
 from federated.client import app as client_app
 from federated.server import make_server_app
 from federated.strategy import STRATEGIES
+from security.attacks import ATTACKS, resolve_strength
 
 
 def print_comparison(tag):
@@ -54,6 +59,19 @@ def main():
     parser.add_argument("--tag", default=None, help="name for this run's result files")
     parser.add_argument("--final", action="store_true",
                         help="save this run as federated/saved/global_model.pt for the alert system")
+    # robustness experiments
+    parser.add_argument("--attack", default="none", choices=ATTACKS,
+                        help="simulated bad-client behaviour (default: none)")
+    parser.add_argument("--malicious", type=int, nargs="+", default=[1],
+                        help="client numbers that misbehave, e.g. --malicious 1 3 (default: 1)")
+    parser.add_argument("--attack-strength", type=float, default=None,
+                        help="scale: multiplier (default -5); noise: noise size (default 1.0)")
+    parser.add_argument("--flip-fraction", type=float, default=1.0,
+                        help="label_flip: share of attack rows relabelled as normal (default 1.0)")
+    parser.add_argument("--num-malicious", type=int, default=None,
+                        help="bad clients the DEFENSE assumes (krum, multikrum, bulyan, fedtrimmedavg)")
+    parser.add_argument("--clip-multiplier", type=float, default=1.0,
+                        help="clippedavg: clip updates larger than this x the median update size")
     args = parser.parse_args()
 
     client_files = sorted(config.CLIENTS_DIR.glob("client_*.npz"))
@@ -61,18 +79,36 @@ def main():
         raise SystemExit("No client files found. Run first:  python -m data.split_clients")
     num_clients = len(client_files)
 
+    malicious = sorted(set(args.malicious)) if args.attack != "none" else []
+    if any(c < 1 or c > num_clients for c in malicious):
+        raise SystemExit(f"--malicious must be client numbers between 1 and {num_clients}")
+    if args.attack != "none" and args.final:
+        raise SystemExit("--final cannot be combined with --attack: "
+                         "an attacked model must not be used for the alert system.")
+    if args.num_malicious is not None:
+        num_malicious = args.num_malicious
+    else:
+        num_malicious = len(malicious) if malicious else config.FL_NUM_MALICIOUS
+
     split_info_path = config.CLIENTS_DIR / "split_info.json"
     split_mode = json.load(open(split_info_path))["mode"] if split_info_path.exists() else "unknown"
+    default_tag = f"{args.strategy}_{split_mode}" + (f"_{args.attack}" if args.attack != "none" else "")
 
     settings = {
         "rounds": args.rounds, "local_epochs": args.local_epochs, "batch_size": args.batch_size,
         "lr": args.lr, "strategy": args.strategy, "trim_fraction": config.FL_TRIM_FRACTION,
-        "num_malicious": config.FL_NUM_MALICIOUS, "num_clients": num_clients,
+        "num_malicious": num_malicious, "num_clients": num_clients,
         "seed": config.RANDOM_SEED, "max_fpr": args.max_fpr, "split_mode": split_mode,
-        "tag": args.tag or f"{args.strategy}_{split_mode}", "final": args.final,
+        "tag": args.tag or default_tag, "final": args.final,
+        "attack": args.attack, "malicious": malicious,
+        "attack_strength": resolve_strength(args.attack, args.attack_strength),
+        "flip_fraction": args.flip_fraction, "clip_multiplier": args.clip_multiplier,
     }
     print(f"Federated run '{settings['tag']}': {num_clients} clients ({split_mode} split), "
           f"{args.rounds} rounds, {args.local_epochs} local epochs, strategy {args.strategy}")
+    if malicious:
+        print(f"SIMULATED ATTACK: {args.attack} by client(s) {malicious} "
+              f"(strength {settings['attack_strength']}, defense assumes {num_malicious} bad)")
 
     cpus = multiprocessing.cpu_count()
     run_simulation(

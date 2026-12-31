@@ -1,20 +1,24 @@
 """Purpose: aggregation strategy configuration.
 
 Builds the server-side aggregation method from the name set in config.py (FL_STRATEGY).
-All strategies come from Flower. "fedavg" is the standard method; the others are
-robust methods that limit the damage a faulty or malicious client can do.
+    fedavg      the standard weighted average
+    clippedavg  fedavg with update clipping            (security/defenses/clipping.py)
+    others      robust methods from Flower             (security/defenses/robust_strategy.py)
 """
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from flwr.serverapp.strategy import Bulyan, FedAvg, FedMedian, FedTrimmedAvg, Krum, MultiKrum
+from flwr.serverapp.strategy import FedAvg
 
-STRATEGIES = ["fedavg", "fedmedian", "fedtrimmedavg", "krum", "multikrum", "bulyan"]
+from security.defenses.clipping import ClippedFedAvg
+from security.defenses.robust_strategy import ROBUST_STRATEGIES, make_robust_strategy
+
+STRATEGIES = ["fedavg", "clippedavg"] + ROBUST_STRATEGIES
 
 
-def make_strategy(name, num_clients, trim_fraction=0.2, num_malicious=0):
+def make_strategy(name, num_clients, trim_fraction=0.2, num_malicious=0, clip_multiplier=1.0):
     """Return a Flower strategy.
 
     Every strategy waits for all clients each round. Federated evaluation on the
@@ -30,15 +34,8 @@ def make_strategy(name, num_clients, trim_fraction=0.2, num_malicious=0):
     )
     if name == "fedavg":
         return FedAvg(**common)
-    if name == "fedmedian":
-        return FedMedian(**common)
-    if name == "fedtrimmedavg":
-        return FedTrimmedAvg(beta=trim_fraction, **common)
-    if name == "krum":
-        return Krum(num_malicious_nodes=num_malicious, **common)
-    if name == "multikrum":
-        keep = max(1, num_clients - num_malicious - 2)
-        return MultiKrum(num_malicious_nodes=num_malicious, num_nodes_to_select=keep, **common)
-    if name == "bulyan":
-        return Bulyan(num_malicious_nodes=num_malicious, **common)
+    if name == "clippedavg":
+        return ClippedFedAvg(clip_multiplier=clip_multiplier, **common)
+    if name in ROBUST_STRATEGIES:
+        return make_robust_strategy(name, common, num_clients, trim_fraction, num_malicious)
     raise ValueError(f"Unknown strategy '{name}'. Choose one of: {STRATEGIES}")
