@@ -1,0 +1,145 @@
+{
+  "source": "data/raw/CSV.zip",
+  "total_rows": 45019243,
+  "label_column": "Label",
+  "per_class_cap": 10000,
+  "benign_cap": 100000,
+  "labels": {
+    "BACKDOOR_MALWARE": {
+      "rows_in_dataset": 3078,
+      "rows_kept": 3078
+    },
+    "BENIGN": {
+      "rows_in_dataset": 1051373,
+      "rows_kept": 100000
+    },
+    "BROWSERHIJACKING": {
+      "rows_in_dataset": 5630,
+      "rows_kept": 5630
+    },
+    "COMMANDINJECTION": {
+      "rows_in_dataset": 5168,
+      "rows_kept": 5168
+    },
+    "DDOS-ACK_FRAGMENTATION": {
+      "rows_in_dataset": 272793,
+      "rows_kept": 10000
+    },
+    "DDOS-HTTP_FLOOD": {
+      "rows_in_dataset": 27597,
+      "rows_kept": 10000
+    },
+    "DDOS-ICMP_FLOOD": {
+      "rows_in_dataset": 6893259,
+      "rows_kept": 10000
+    },
+    "DDOS-ICMP_FRAGMENTATION": {
+      "rows_in_dataset": 433157,
+      "rows_kept": 10000
+    },
+    "DDOS-PSHACK_FLOOD": {
+      "rows_in_dataset": 3920372,
+      "rows_kept": 10000
+    },
+    "DDOS-RSTFINFLOOD": {
+      "rows_in_dataset": 3872808,
+      "rows_kept": 10000
+    },
+    "DDOS-SLOWLORIS": {
+      "rows_in_dataset": 22400,
+      "rows_kept": 10000
+    },
+    "DDOS-SYNONYMOUSIP_FLOOD": {
+      "rows_in_dataset": 3445659,
+      "rows_kept": 10000
+    },
+    "DDOS-SYN_FLOOD": {
+      "rows_in_dataset": 3886130,
+      "rows_kept": 10000
+    },
+    "DDOS-TCP_FLOOD": {
+      "rows_in_dataset": 4306086,
+      "rows_kept": 10000
+    },
+    "DDOS-UDP_FLOOD": {
+      "rows_in_dataset": 5181027,
+      "rows_kept": 10000
+    },
+    "DDOS-UDP_FRAGMENTATION": {
+      "rows_in_dataset": 274909,
+      "rows_kept": 10000
+    },
+    "DICTIONARYBRUTEFORCE": {
+      "rows_in_dataset": 12522,
+      "rows_kept": 10000
+    },
+    "DNS_SPOOFING": {
+      "rows_in_dataset": 171468,
+      "rows_kept": 10000
+    },
+    "DOS-HTTP_FLOOD": {
+      "rows_in_dataset": 68799,
+      "rows_kept": 10000
+    },
+    "DOS-SYN_FLOOD": {
+      "rows_in_dataset": 1942176,
+      "rows_kept": 10000
+    },
+    "DOS-TCP_FLOOD": {
+      "rows_in_dataset": 2558256,
+      "rows_kept": 10000
+    },
+    "DOS-UDP_FLOOD": {
+      "rows_in_dataset": 3177323,
+      "rows_kept": 10000
+    },
+    "MIRAI-GREETH_FLOOD": {
+      "rows_in_dataset": 949381,
+      "rows_kept": 10000
+    },
+    "MIRAI-GREIP_FLOOD": {
+      "rows_in_dataset": 719655,
+      "rows_kept": 10000
+    },
+    "MIRAI-UDPPLAIN": {
+      "rows_in_dataset": 852695,
+      "rows_kept": 10000
+    },
+    "MITM-ARPSPOOFING": {
+      "rows_in_dataset": 294469,
+      "rows_kept": 10000
+    },
+    "RECON-HOSTDISCOVERY": {
+      "rows_in_dataset": 128677,
+      "rows_kept": 10000
+    },
+    "RECON-OSSCAN": {
+      "rows_in_dataset": 93970,
+      "rows_kept": 10000
+    },
+    "RECON-PINGSWEEP": {
+      "rows_in_dataset": 2161,
+      "rows_kept": 2161
+    },
+    "RECON-PORTSCAN": {
+      "rows_in_dataset": 78730,
+      "rows_kept": 10000
+    },
+    "SQLINJECTION": {
+      "rows_in_dataset": 5022,
+      "rows_kept": 5022
+    },
+    "UPLOADING_ATTACK": {
+      "rows_in_dataset": 1196,
+      "rows_kept": 1196
+    },
+    "VULNERABILITYSCAN": {
+      "rows_in_dataset": 357583,
+      "rows_kept": 10000
+    },
+    "XSS": {
+      "rows_in_dataset": 3705,
+      "rows_kept": 3705
+    }
+  }
+}

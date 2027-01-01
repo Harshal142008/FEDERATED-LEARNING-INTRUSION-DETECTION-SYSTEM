@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent
 DATA_PATH = os.environ.get("FLIDS_DATA_PATH") or None
 
 # Name of the column holding the traffic label (spaces are stripped on load).
-LABEL_COLUMN = "label"
+LABEL_COLUMN = "Label"
 
 # Label values (case-insensitive) that mean "normal traffic".
 # Add the mentor dataset's name for normal traffic if it is different.
