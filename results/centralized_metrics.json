@@ -1,0 +1,61 @@
+{
+  "test": {
+    "accuracy": 0.8816157651146446,
+    "macro_precision": 0.8422642965959934,
+    "macro_recall": 0.9029222617582275,
+    "macro_f1": 0.8617152011194167,
+    "per_class": [
+      {
+        "class": "BENIGN",
+        "precision": 0.7058143868803578,
+        "recall": 0.9482249261429072,
+        "f1": 0.8092562124740924,
+        "support": 19971
+      },
+      {
+        "class": "ATTACK",
+        "precision": 0.978714206311629,
+        "recall": 0.8576195973735479,
+        "f1": 0.914174189764741,
+        "support": 55436
+      }
+    ],
+    "confusion_matrix": [
+      [
+        18937,
+        1034
+      ],
+      [
+        7893,
+        47543
+      ]
+    ],
+    "attack_precision": 0.978714206311629,
+    "attack_recall": 0.8576195973735479,
+    "attack_f1": 0.9141741897647409,
+    "false_positive_rate": 0.051775073857092783,
+    "tp": 47543,
+    "fp": 1034,
+    "tn": 18937,
+    "fn": 7893,
+    "at_threshold": {
+      "attack_precision": 0.9950831986524322,
+      "attack_recall": 0.7885669961757703,
+      "attack_f1": 0.8798695744059899,
+      "false_positive_rate": 0.010815682739972961,
+      "tp": 43715,
+      "fp": 216,
+      "tn": 19755,
+      "fn": 11721,
+      "threshold": 0.7099496722221375
+    }
+  },
+  "best_val_attack_f1": 0.9115349752174501,
+  "args": {
+    "epochs": 15,
+    "batch_size": 256,
+    "lr": 0.001,
+    "max_fpr": 0.01,
+    "no_class_weights": false
+  }
+}
