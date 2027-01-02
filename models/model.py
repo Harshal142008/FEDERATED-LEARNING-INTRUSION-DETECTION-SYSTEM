@@ -53,9 +53,9 @@ def get_device():
 
 
 class FLIDSNet(nn.Module):
-    """Small fully-connected network: features -> 64 -> 32 -> classes."""
+    """Small fully-connected network: features -> 128 -> 64 -> classes."""
 
-    def __init__(self, n_features, n_classes, hidden=(64, 32), dropout=0.2):
+    def __init__(self, n_features, n_classes, hidden=(128, 64), dropout=0.2):
         super().__init__()
         layers, prev = [], n_features
         for h in hidden:

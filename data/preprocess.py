@@ -4,7 +4,8 @@ Usage (from the repo root):
     python -m data.preprocess
 
 Output (in data/processed/): X_train.npy, y_train.npy, X_val.npy, y_val.npy,
-X_test.npy, y_test.npy, meta.json. The fitted scaler/encoder goes to data/scaler.pkl.
+X_test.npy, y_test.npy, labels_original_{train,val,test}.npy (the attack name of every row,
+used for per-attack reports), meta.json. The fitted scaler/encoder goes to data/scaler.pkl.
 The scaler is fitted on the training split only, so nothing leaks from val/test.
 """
 import json
@@ -18,9 +19,11 @@ import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
 
 import config
+from data.transforms import signed_log1p
 
 
 def load_raw(path):
@@ -87,20 +90,40 @@ def clean(df):
     return df.reset_index(drop=True), report
 
 
+def family_of(label):
+    """Attack family of an original label, or the label itself if no family matches."""
+    low = label.lower()
+    for family, prefixes in config.LABEL_GROUPS.items():
+        if any(low.startswith(p.lower()) for p in prefixes):
+            return family
+    return label
+
+
 def make_labels(y_raw):
     """Turn label text into integers. Returns (y, class_names).
 
-    Class 0 is ALWAYS normal traffic ("BENIGN"). The evaluation and alert code
-    rely on this. In multiclass mode the attack types follow in alphabetical order.
+    Class 0 is ALWAYS normal traffic ("BENIGN"). The evaluation and alert code rely on this.
+    config.LABEL_MODE decides the rest: "binary" (normal / attack), "family" (one class per
+    attack family) or "full" (one class per attack type). Attack classes follow in alphabetical order.
     """
+    mode = config.LABEL_MODE
+    if mode not in ("binary", "family", "full"):
+        raise SystemExit("LABEL_MODE in config.py must be 'binary', 'family' or 'full'")
     benign = {b.lower() for b in config.BENIGN_LABELS}
     is_benign = y_raw.str.lower().isin(benign)
     if not is_benign.any():
         print(f"WARNING: none of {config.BENIGN_LABELS} found in the label column. "
               f"Labels present: {sorted(y_raw.unique())[:15]}. Update BENIGN_LABELS in config.py.")
-    if config.BINARY:
+    if mode == "binary":
         return (~is_benign).astype(np.int64).to_numpy(), ["BENIGN", "ATTACK"]
+
     y_norm = y_raw.where(~is_benign, "BENIGN")
+    if mode == "family":
+        lookup = {v: family_of(v) for v in y_norm.unique() if v != "BENIGN"}
+        unmapped = sorted(v for v, f in lookup.items() if v == f)
+        if unmapped:
+            print(f"NOTE: {len(unmapped)} attack label(s) match no family and stay separate classes: {unmapped}")
+        y_norm = y_norm.map(lambda v: v if v == "BENIGN" else lookup[v])
     others = sorted(v for v in y_norm.unique() if v != "BENIGN")
     class_names = (["BENIGN"] if is_benign.any() else []) + others
     mapping = {name: i for i, name in enumerate(class_names)}
@@ -125,6 +148,7 @@ def main():
     df, report = clean(df)
 
     y, class_names = make_labels(df[config.LABEL_COLUMN])
+    original = df[config.LABEL_COLUMN].to_numpy(dtype=str)     # attack name of every row
     X_df = df.drop(columns=[config.LABEL_COLUMN])
 
     cat_cols = config.CATEGORICAL_COLUMNS
@@ -133,11 +157,18 @@ def main():
     num_cols = [c for c in X_df.columns if c not in cat_cols]
 
     # split first, then fit the scaler on training rows only
-    X_trainval, X_test, y_trainval, y_test = safe_split(X_df, y, config.TEST_SIZE, config.RANDOM_SEED)
+    # (split row numbers instead of rows, so the attack names can follow the same split)
+    rows = np.arange(len(X_df))
+    rows_trainval, rows_test, y_trainval, y_test = safe_split(rows, y, config.TEST_SIZE, config.RANDOM_SEED)
     val_fraction = config.VAL_SIZE / (1 - config.TEST_SIZE)
-    X_train, X_val, y_train, y_val = safe_split(X_trainval, y_trainval, val_fraction, config.RANDOM_SEED)
+    rows_train, rows_val, y_train, y_val = safe_split(rows_trainval, y_trainval, val_fraction, config.RANDOM_SEED)
+    X_train, X_val, X_test = (X_df.iloc[r] for r in (rows_train, rows_val, rows_test))
 
-    transformers = [("num", StandardScaler(), num_cols)]
+    num_steps = []
+    if config.LOG_TRANSFORM:
+        num_steps.append(("log", FunctionTransformer(signed_log1p, feature_names_out="one-to-one")))
+    num_steps.append(("scale", StandardScaler()))
+    transformers = [("num", Pipeline(num_steps), num_cols)]
     if cat_cols:
         transformers.append(("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=False), cat_cols))
     prep = ColumnTransformer(transformers)
@@ -148,9 +179,10 @@ def main():
         out[name] = prep.transform(part).astype(np.float32)
 
     config.PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
-    for name, y_part in (("train", y_train), ("val", y_val), ("test", y_test)):
+    for name, y_part, r in (("train", y_train, rows_train), ("val", y_val, rows_val), ("test", y_test, rows_test)):
         np.save(config.PROCESSED_DIR / f"X_{name}.npy", out[name])
         np.save(config.PROCESSED_DIR / f"y_{name}.npy", y_part)
+        np.save(config.PROCESSED_DIR / f"labels_original_{name}.npy", original[r])
     joblib.dump(prep, config.SCALER_PATH)
 
     counts = np.bincount(y_train, minlength=len(class_names))
@@ -160,7 +192,9 @@ def main():
         "n_features": int(out["train"].shape[1]),
         "n_classes": len(class_names),
         "class_names": class_names,
-        "binary": config.BINARY,
+        "label_mode": config.LABEL_MODE,
+        "binary": config.LABEL_MODE == "binary",
+        "log_transform": config.LOG_TRANSFORM,
         "feature_names": [str(n) for n in prep.get_feature_names_out()],
         "rows": {"train": len(y_train), "val": len(y_val), "test": len(y_test)},
         "train_class_counts": counts.tolist(),
@@ -171,6 +205,7 @@ def main():
         json.dump(meta, f, indent=2)
 
     print("Cleaning report:", json.dumps(report, indent=2))
+    print(f"Label mode: {config.LABEL_MODE}   Log transform: {config.LOG_TRANSFORM}")
     print(f"Features: {meta['n_features']}   Classes: {class_names}")
     print(f"Rows  train={len(y_train)}  val={len(y_val)}  test={len(y_test)}")
     print(f"Train class counts: {counts.tolist()}")

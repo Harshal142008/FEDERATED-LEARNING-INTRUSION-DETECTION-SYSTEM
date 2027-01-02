@@ -21,9 +21,31 @@ LABEL_COLUMN = "Label"
 # Add the mentor dataset's name for normal traffic if it is different.
 BENIGN_LABELS = ["benign", "normal"]
 
-# True  -> binary task: normal vs attack
-# False -> multiclass task: one class per attack type
-BINARY = True
+# What the model has to predict:
+#   "binary"  normal vs attack                         (2 classes)
+#   "family"  normal + one class per attack FAMILY     (see LABEL_GROUPS below)
+#   "full"    normal + one class per individual attack type
+# Class 0 is always normal traffic. Re-run data.preprocess after changing this.
+LABEL_MODE = "family"
+BINARY = LABEL_MODE == "binary"      # kept for older code
+
+# Attack families for LABEL_MODE = "family" (CIC IoT 2023 naming).
+# A label belongs to a family if it STARTS WITH one of the listed texts (case-insensitive).
+# Attack labels that match no family stay as their own class and are reported at run time.
+LABEL_GROUPS = {
+    "DDoS": ["DDOS-"],
+    "DoS": ["DOS-"],
+    "Mirai": ["MIRAI-"],
+    "Recon": ["RECON-", "VULNERABILITYSCAN"],
+    "WebAttack": ["SQLINJECTION", "COMMANDINJECTION", "BACKDOOR_MALWARE",
+                  "UPLOADING_ATTACK", "XSS", "BROWSERHIJACKING"],
+    "BruteForce": ["DICTIONARYBRUTEFORCE"],
+    "Spoofing": ["DNS_SPOOFING", "MITM-ARPSPOOFING"],
+}
+
+# Apply a signed log transform (sign(x) * log(1 + |x|)) to numeric features before scaling.
+# Helps the neural network with heavy-tailed features such as byte sums and rates.
+LOG_TRANSFORM = True
 
 # Identifier / leak-prone columns removed before training (case-insensitive).
 DROP_COLUMNS = [
