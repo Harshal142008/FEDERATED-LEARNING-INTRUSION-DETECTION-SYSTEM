@@ -14,3 +14,5 @@ data/clients/*
 !data/clients/.gitkeep
 federated/saved/threshold.json
 models/saved/threshold.json
+alerts/alerts.log
+alerts/alerts.log

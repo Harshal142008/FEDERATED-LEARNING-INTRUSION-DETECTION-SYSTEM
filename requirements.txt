@@ -4,3 +4,4 @@ scikit-learn
 joblib
 torch
 flwr[simulation]==1.47.0
+streamlit>=1.37

@@ -93,3 +93,10 @@ FL_NUM_MALICIOUS = 0         # krum/multikrum/bulyan: how many bad clients to to
 # Where the federated model and its alert threshold are saved
 FEDERATED_SAVED_DIR = ROOT / "federated" / "saved"
 RESULTS_DIR = ROOT / "results"
+
+# ----------------------------------------------------------------- alerts
+# Everything in the alert system works offline: a local SQLite file, a local log file
+# and a local dashboard. No internet connection is needed to run it.
+ALERT_DB_PATH = ROOT / "alerts" / "alerts.db"
+ALERT_LOG_PATH = ROOT / "alerts" / "alerts.log"
+ALERT_MIN_NOTIFY = "High"    # alerts at or above this severity are printed to the console
