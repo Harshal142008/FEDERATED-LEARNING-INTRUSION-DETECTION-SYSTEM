@@ -1,0 +1,139 @@
+[93mWARNING [0m:   DEPRECATED FEATURE: The `run_simulation` function is deprecated and will be removed in a future version of Flower. Please use `flwr run` in the CLI instead to run your simulation. Refer to the Flower Tutorials for more details: https://flower.ai/docs/framework/tutorial-quickstart-pytorch.html
+
+            This is a deprecated feature. It will be removed
+            entirely in future versions of Flower.
+        
+[93mWARNING [0m:   fraction_evaluate is set to 0.0. Federated evaluation will be skipped.
+[92mINFO [0m:      Starting FedAvg strategy:
+[92mINFO [0m:      	├── Number of rounds: 5
+[92mINFO [0m:      	├── ArrayRecord (0.05 MB)
+[92mINFO [0m:      	├── ConfigRecord (train): {'lr': 0.001, 'local-epochs': 2, 'batch-size': 256, 'seed': 42, 'attack': label_flip, 'malicious-clients': 1, 'attack-strength': 0.0, 'flip-fraction': 1.0}
+[92mINFO [0m:      	├── ConfigRecord (evaluate): (empty!)
+[92mINFO [0m:      	├──> Sampling:
+[92mINFO [0m:      	│	├──Fraction: train (1.00) | evaluate ( 0.00)
+[92mINFO [0m:      	│	├──Minimum nodes: train (5) | evaluate (0)
+[92mINFO [0m:      	│	└──Minimum available nodes: 5
+[92mINFO [0m:      	└──> Keys in records:
+[92mINFO [0m:      		├── Weighted by: 'num-examples'
+[92mINFO [0m:      		├── ArrayRecord key: 'arrays'
+[92mINFO [0m:      		└── ConfigRecord key: 'config'
+[92mINFO [0m:      
+[92mINFO [0m:      Initial global evaluation results: {'val_accuracy': 0.1068056439635052, 'val_macro_f1': 0.07673265169750858, 'val_attack_recall': 0.9170935853957717, 'val_attack_f1': 0.8363630381496044, 'val_false_positive_rate': 0.7659723613058281}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 1/5]
+[92mINFO [0m:      configure_train: Sampled 5 nodes (out of 5)
+2027-01-02 11:44:56,280	WARNING services.py:2248 -- WARNING: The object store is using /tmp/ray instead of /dev/shm because /dev/shm has only 67108864 bytes available. This will harm performance! You may be able to free up space by deleting files in /dev/shm. If you are inside a Docker container, you can increase /dev/shm size by passing '--shm-size=1.94gb' to 'docker run' (or add it to the run_options list in a Ray cluster config). Make sure to set this to more than 30% of available RAM.
+[92mINFO [0m:      aggregate_train: Received 5 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train_loss': 0.8511460181482282}
+[92mINFO [0m:      Global evaluation
+[92mINFO [0m:      	└──> MetricRecord: {'val_accuracy': 0.6943560364948016, 'val_macro_f1': 0.581574554191221, 'val_attack_recall': 0.774334367558987, 'val_attack_f1': 0.8666141764076475, 'val_false_positive_rate': 0.035249349088724215}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 2/5]
+[92mINFO [0m:      configure_train: Sampled 5 nodes (out of 5)
+[92mINFO [0m:      aggregate_train: Received 5 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train_loss': 0.7027949664916298}
+[92mINFO [0m:      Global evaluation
+[92mINFO [0m:      	└──> MetricRecord: {'val_accuracy': 0.7023657967324421, 'val_macro_f1': 0.6054071462248729, 'val_attack_recall': 0.7963056497582798, 'val_attack_f1': 0.879064858514049, 'val_false_positive_rate': 0.04275986380933307}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 3/5]
+[92mINFO [0m:      configure_train: Sampled 5 nodes (out of 5)
+[92mINFO [0m:      aggregate_train: Received 5 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train_loss': 0.6808943496463158}
+[92mINFO [0m:      Global evaluation
+[92mINFO [0m:      	└──> MetricRecord: {'val_accuracy': 0.7071928707829408, 'val_macro_f1': 0.6192431934301044, 'val_attack_recall': 0.8100151526084133, 'val_attack_f1': 0.8863447949153213, 'val_false_positive_rate': 0.04926897656719407}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 4/5]
+[92mINFO [0m:      configure_train: Sampled 5 nodes (out of 5)
+[92mINFO [0m:      aggregate_train: Received 5 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train_loss': 0.6682613677670435}
+[92mINFO [0m:      Global evaluation
+[92mINFO [0m:      	└──> MetricRecord: {'val_accuracy': 0.7101899002758328, 'val_macro_f1': 0.6245736523143135, 'val_attack_recall': 0.8191788729345552, 'val_attack_f1': 0.8916201994816619, 'val_false_positive_rate': 0.05087121970759063}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 5/5]
+[92mINFO [0m:      configure_train: Sampled 5 nodes (out of 5)
+[92mINFO [0m:      aggregate_train: Received 5 results and 0 failures
+[92mINFO [0m:      	└──> Aggregated MetricRecord: {'train_loss': 0.6602238462296683}
+[92mINFO [0m:      Global evaluation
+[92mINFO [0m:      	└──> MetricRecord: {'val_accuracy': 0.7157330787184384, 'val_macro_f1': 0.6364609927679526, 'val_attack_recall': 0.8334295403708781, 'val_attack_f1': 0.8984695564241683, 'val_false_positive_rate': 0.06048467854996996}
+[92mINFO [0m:      
+[92mINFO [0m:      Strategy execution finished in 66.18s
+[92mINFO [0m:      
+[92mINFO [0m:      Final results:
+[92mINFO [0m:      
+[92mINFO [0m:      	Global Arrays:
+[92mINFO [0m:      		ArrayRecord (0.054 MB)
+[92mINFO [0m:      	
+[92mINFO [0m:      	Aggregated ClientApp-side Train Metrics:
+[92mINFO [0m:      	{ 1: {'train_loss': '8.5115e-01'},
+[92mINFO [0m:      	  2: {'train_loss': '7.0279e-01'},
+[92mINFO [0m:      	  3: {'train_loss': '6.8089e-01'},
+[92mINFO [0m:      	  4: {'train_loss': '6.6826e-01'},
+[92mINFO [0m:      	  5: {'train_loss': '6.6022e-01'}}
+[92mINFO [0m:      	
+[92mINFO [0m:      	Aggregated ClientApp-side Evaluate Metrics:
+[92mINFO [0m:      	{}
+[92mINFO [0m:      	
+[92mINFO [0m:      	ServerApp-side Evaluate Metrics:
+[92mINFO [0m:      	{ 0: { 'val_accuracy': '1.0681e-01',
+[92mINFO [0m:      	       'val_attack_f1': '8.3636e-01',
+[92mINFO [0m:      	       'val_attack_recall': '9.1709e-01',
+[92mINFO [0m:      	       'val_false_positive_rate': '7.6597e-01',
+[92mINFO [0m:      	       'val_macro_f1': '7.6733e-02'},
+[92mINFO [0m:      	  1: { 'val_accuracy': '6.9436e-01',
+[92mINFO [0m:      	       'val_attack_f1': '8.6661e-01',
+[92mINFO [0m:      	       'val_attack_recall': '7.7433e-01',
+[92mINFO [0m:      	       'val_false_positive_rate': '3.5249e-02',
+[92mINFO [0m:      	       'val_macro_f1': '5.8157e-01'},
+[92mINFO [0m:      	  2: { 'val_accuracy': '7.0237e-01',
+[92mINFO [0m:      	       'val_attack_f1': '8.7906e-01',
+[92mINFO [0m:      	       'val_attack_recall': '7.9631e-01',
+[92mINFO [0m:      	       'val_false_positive_rate': '4.2760e-02',
+[92mINFO [0m:      	       'val_macro_f1': '6.0541e-01'},
+[92mINFO [0m:      	  3: { 'val_accuracy': '7.0719e-01',
+[92mINFO [0m:      	       'val_attack_f1': '8.8634e-01',
+[92mINFO [0m:      	       'val_attack_recall': '8.1002e-01',
+[92mINFO [0m:      	       'val_false_positive_rate': '4.9269e-02',
+[92mINFO [0m:      	       'val_macro_f1': '6.1924e-01'},
+[92mINFO [0m:      	  4: { 'val_accuracy': '7.1019e-01',
+[92mINFO [0m:      	       'val_attack_f1': '8.9162e-01',
+[92mINFO [0m:      	       'val_attack_recall': '8.1918e-01',
+[92mINFO [0m:      	       'val_false_positive_rate': '5.0871e-02',
+[92mINFO [0m:      	       'val_macro_f1': '6.2457e-01'},
+[92mINFO [0m:      	  5: { 'val_accuracy': '7.1573e-01',
+[92mINFO [0m:      	       'val_attack_f1': '8.9847e-01',
+[92mINFO [0m:      	       'val_attack_recall': '8.3343e-01',
+[92mINFO [0m:      	       'val_false_positive_rate': '6.0485e-02',
+[92mINFO [0m:      	       'val_macro_f1': '6.3646e-01'}}
+[92mINFO [0m:      
+[36m(ClientAppActor pid=28308)[0m [93mWARNING [0m:   Manually terminating ClientAppActor
+[36m(ClientAppActor pid=28309)[0m [93mWARNING [0m:   Manually terminating ClientAppActor
+Federated run 'sec_fedavg_label_flip': 5 clients (iid split), 5 rounds, 2 local epochs, strategy fedavg
+SIMULATED ATTACK: label_flip by client(s) [1] (strength 0.0, defense assumes 1 bad)
+
+=== Federated model [sec_fedavg_label_flip] (test set) ===
+accuracy 0.7177 | macro F1 0.6375
+attack detection rate 0.8367 | attack precision 0.9759 | false positive rate 0.0574
+at alert threshold 0.8578: detection rate 0.7584 | precision 0.9948 | false positive rate 0.0110
+  BENIGN         precision 0.675  recall 0.943  f1 0.787  support 19971
+  BruteForce     precision 0.593  recall 0.357  f1 0.446  support 2000
+  DDoS           precision 0.984  recall 0.640  f1 0.775  support 22836
+  DoS            precision 0.474  recall 0.972  f1 0.637  support 7604
+  Mirai          precision 0.996  recall 0.993  f1 0.994  support 5988
+  Recon          precision 0.788  recall 0.404  f1 0.534  support 8399
+  Spoofing       precision 0.675  recall 0.432  f1 0.527  support 3868
+  WebAttack      precision 0.501  recall 0.332  f1 0.399  support 4741
+confusion matrix (rows = true, columns = predicted):
+   [18824, 117, 0, 0, 0, 443, 208, 379]
+   [949, 714, 0, 0, 0, 83, 58, 196]
+   [9, 1, 14605, 8187, 23, 3, 6, 2]
+   [0, 1, 210, 7388, 3, 2, 0, 0]
+   [0, 0, 32, 6, 5946, 0, 4, 0]
+   [3797, 268, 0, 0, 0, 3395, 183, 756]
+   [1878, 30, 0, 0, 0, 52, 1671, 237]
+   [2417, 73, 0, 0, 0, 330, 347, 1574]
+
+=== Comparison on the test set ===
+model                               accuracy  detection  false pos.  attack F1
+Random forest                         0.7878     0.9396      0.1650     0.9400
+Centralized NN                        0.7486     0.9433      0.2256     0.9318
+Federated [sec_fedavg_label_flip]     0.7177     0.8367      0.0574     0.9010
