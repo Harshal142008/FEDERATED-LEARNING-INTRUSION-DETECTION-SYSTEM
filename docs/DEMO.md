@@ -28,6 +28,7 @@ to `alerts/alerts.db` (shown on the dashboard) and `alerts/alerts.log`.
 
 ## Options
 
+    --mode test         shuffled test set (73% attacks) instead of the realistic mix
     --n 10000           more flows
     --delay 0.1         faster replay (0 = as fast as possible)
     --min-notify Medium print Medium alerts too

@@ -11,8 +11,14 @@ The dataset has no IP addresses, so a flow is identified by its row number in th
 For the demo the engine replays test-set flows as if they were arriving live. The true label is
 stored next to each alert ONLY so the dashboard can show detection and false alarm rates.
 
+Two replay modes:
+    realistic (default)  mostly normal traffic with a few stray attacks, and from time to time a burst of
+                         one attack family (a flood, a scan...). This is what a real network looks like.
+    test                 the test set in random order (about 73% attacks), useful for measuring accuracy.
+
 Usage (from the repo root; needs a trained model, see run_pipeline.sh):
     python -m alerts.alert_engine                       # replay 3000 flows with the federated model
+    python -m alerts.alert_engine --mode test           # plain shuffled test set
     python -m alerts.alert_engine --n 10000 --delay 0.2 # longer, slower replay
     python -m alerts.alert_engine --reset               # clear the alert log first
     python -m alerts.alert_engine --model centralized
@@ -36,6 +42,56 @@ from alerts.severity_rules import BURST_WINDOW, assess, rank
 from models.evaluate import attack_score
 from models.model import build_model, get_device, load_meta, load_split, predict_proba
 from models.per_attack_report import model_files, read_threshold
+
+
+FLOOD_FAMILIES = {"DDoS", "DoS", "Mirai"}
+
+
+class _Pool:
+    """Hands out row numbers from one group of flows in random order, reshuffling when used up."""
+
+    def __init__(self, rows, rng):
+        self.rows, self.rng = np.asarray(rows), rng
+        self.order, self.pos = self.rng.permutation(self.rows), 0
+
+    def take(self, k):
+        out = []
+        while k > 0:
+            if self.pos >= len(self.order):
+                self.order, self.pos = self.rng.permutation(self.rows), 0
+            step = min(k, len(self.order) - self.pos)
+            out.append(self.order[self.pos:self.pos + step])
+            self.pos += step
+            k -= step
+        return np.concatenate(out) if out else np.array([], dtype=int)
+
+
+def realistic_stream(y, names, n, rng, stray_rate=0.02):
+    """Build a list of test-row numbers that looks like real traffic.
+
+    Quiet stretches of 300-700 normal flows (with ~stray_rate single attack flows) alternate with bursts of
+    one attack family: 100-250 flows for floods, 30-80 for scans, spoofing, brute force and web attacks.
+    """
+    benign = _Pool(np.where(y == 0)[0], rng)
+    family_pools = {names[c]: _Pool(np.where(y == c)[0], rng)
+                    for c in range(1, len(names)) if (y == c).any()}
+    all_attacks = _Pool(np.where(y != 0)[0], rng)
+    families = list(family_pools)
+    stream = []
+    while len(stream) < n:
+        quiet = int(rng.integers(300, 700))
+        part = benign.take(quiet)
+        stray = rng.random(quiet) < stray_rate
+        part[stray] = all_attacks.take(int(stray.sum()))
+        stream.extend(part.tolist())
+        fam = families[int(rng.integers(len(families)))]
+        length = int(rng.integers(100, 250)) if fam in FLOOD_FAMILIES or len(families) == 1 \
+            else int(rng.integers(30, 80))
+        part = family_pools[fam].take(length)
+        mixed = rng.random(length) < 0.10           # a few normal flows inside the burst
+        part[mixed] = benign.take(int(mixed.sum()))
+        stream.extend(part.tolist())
+    return np.array(stream[:n])
 
 
 class AlertEngine:
@@ -108,6 +164,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", choices=["federated", "centralized"], default="federated")
     parser.add_argument("--tag", default=None, help="federated only: use global_model_<tag>.pt")
+    parser.add_argument("--mode", choices=["realistic", "test"], default="realistic",
+                        help="realistic = mostly normal traffic with attack bursts; test = shuffled test set")
     parser.add_argument("--n", type=int, default=3000, help="number of test flows to replay")
     parser.add_argument("--batch", type=int, default=25, help="flows scanned at a time")
     parser.add_argument("--delay", type=float, default=0.3, help="seconds to wait between batches")
@@ -124,12 +182,15 @@ def main():
     label_file = config.PROCESSED_DIR / "labels_original_test.npy"
     original = np.load(label_file) if label_file.exists() else None
     rng = np.random.default_rng(config.RANDOM_SEED)
-    order = rng.permutation(len(X))[:args.n]
+    if args.mode == "realistic":
+        order = realistic_stream(y, load_meta()["class_names"], args.n, rng)
+    else:
+        order = rng.permutation(len(X))[:args.n]
 
     engine = AlertEngine(args.model, args.tag,
                          Notifier(args.min_notify, quiet=args.quiet))
     print(f"FL-IDS alert engine | model: {args.model} | threshold {engine.threshold:.4f} | "
-          f"replaying {len(order)} flows | log: {config.ALERT_DB_PATH}")
+          f"replaying {len(order)} flows ({args.mode}) | log: {config.ALERT_DB_PATH}")
     total = 0
     counts = {}
     try:
